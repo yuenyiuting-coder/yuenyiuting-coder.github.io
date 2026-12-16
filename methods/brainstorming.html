@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<title>Brainstorming: plan before you write - Mr Yuen's English Learning Space</title>
+<meta name="description" content="A ten-minute planning method for the writing paper: keywords, text type, stance, three points, what to avoid, and a one-line outline, with a timer and a worked example.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brainstorming: plan before you write">
+<meta property="og:description" content="Ten minutes of planning, step by step, with a timer and a worked example.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.wrap{max-width:620px}
+.clockbar{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0 14px;box-shadow:0 3px 0 #e3ddcf}
+.clockbar .time{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:74px}
+.clockbar .lbl{font-size:13px;color:var(--muted);line-height:1.3;flex:1}
+.clockbar button{min-height:44px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:6px 14px;cursor:pointer}
+.clockbar button.ghost{background:#fff;color:var(--blue)}
+.stepbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 3px 0 #e3ddcf;margin-bottom:10px}
+.stepbox.on{border-color:var(--blue);box-shadow:0 3px 0 #c9d7fb}
+.stepbox h3{display:flex;align-items:center;margin:0 0 6px;font-size:18px;line-height:1.3}
+.stepbox .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;font-size:16px;margin-right:8px;flex:none}
+.stepbox .mins{margin-left:auto;font-size:12px;font-weight:800;color:#30457e;background:#eef2ff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.stepbox p{margin:0 0 6px;font-size:15px;line-height:1.55}
+.stepbox .zh{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+label.f{display:block;font-size:13px;font-weight:800;color:#30457e;margin:8px 0 3px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fffdf8;color:var(--ink);resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chips button.sel{border-color:var(--blue);background:#eef2ff;color:#30457e}
+ul.tips{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+ul.tips li{margin-bottom:6px}
+table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:2px solid var(--line);font-size:14px;margin-top:8px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+.tw table.t{margin-top:0}
+table.t th,table.t td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+table.t th{background:#eef2ff;font-size:13px}
+table.t tr:last-child td{border-bottom:0}
+table.t td:first-child{font-weight:800}
+.eg{background:#fffdf8;border:2px dashed #d8cfb8;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.6}
+.eg b{color:var(--blue)}
+.mini{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:12px}
+details summary{font-weight:800;font-size:15px;cursor:pointer}
+details p{margin:8px 0 0;font-size:15px;line-height:1.55}
+.printrow{display:flex;gap:8px;margin-top:12px}
+.printrow button{flex:1;min-height:46px;border-radius:14px;border:2px solid var(--ink);background:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+@media print{.clockbar,.printrow,.crumbs,footer,#ding{display:none!important}.stepbox{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a>
+    <span class="sep" aria-hidden="true">&#8250;</span>
+    <span>Learning methods</span>
+    <span class="sep" aria-hidden="true">&#8250;</span>
+    <span aria-current="page">Brainstorming</span>
+  </nav>
+
+  <header class="small">
+    <svg class="doodle" viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A sheet of paper with a mind map and a pencil">
+      <g fill="none" stroke="#1b2433" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M46 40 L150 40 C156 40 160 44 160 50 L160 236 C160 242 156 246 150 246 L46 246 C40 246 36 242 36 236 L36 50 C36 44 40 40 46 40 Z" fill="#fffdf8"/>
+        <circle cx="98" cy="110" r="16" fill="#f5b942"/>
+        <path d="M98 94 L98 78 M98 126 L98 142 M82 110 L66 110 M114 110 L130 110"/>
+        <circle cx="98" cy="66" r="8" fill="#eef2ff"/><circle cx="54" cy="110" r="8" fill="#eef2ff"/>
+        <circle cx="142" cy="110" r="8" fill="#eef2ff"/><circle cx="98" cy="154" r="8" fill="#eef2ff"/>
+        <path d="M56 190 L140 190" stroke="#2f6fed"/><path d="M56 210 L120 210" stroke="#9aa5b8"/>
+        <path d="M170 60 L196 34 L206 44 L180 70 L166 74 Z" fill="#ff8a3d"/>
+        <path d="M166 74 L160 86 L172 82"/>
+        <path d="M184 150 L194 142"/><path d="M188 166 L200 166"/>
+      </g>
+    </svg>
+    <div>
+      <h1>Brainstorming</h1>
+      <p>Ten minutes of planning before you write. It is the cheapest way to raise your mark.</p>
+    </div>
+  </header>
+
+  <h2 class="ask">Why plan first</h2>
+  <p class="note">Most marks are lost in the first five minutes of writing, not in the last five. A plan tells you what to cover and what to leave out.</p>
+  <ul class="tips">
+    <li><b>Relevancy, logic and ideas</b> are marked first. A plan is where you get them.</li>
+    <li><b>Ten minutes of planning</b> saves you from writing a page that does not answer the question.</li>
+    <li><b>One paragraph, one main point.</b> If you cannot say the point in one line, you do not have a paragraph yet.</li>
+  </ul>
+
+  <h2 class="ask">The ten-minute plan</h2>
+  <p class="note">Press start and work through the six steps. Type in the boxes if you want; nothing is saved or sent anywhere.</p>
+
+  <div class="clockbar">
+    <div class="time" id="clock">10:00</div>
+    <div class="lbl" id="clockLbl">Step 1: keywords</div>
+    <button type="button" id="bStart">Start</button>
+    <button type="button" class="ghost" id="bReset">Reset</button>
+  </div>
+
+  <div class="stepbox" id="p1">
+    <h3><span class="num">1</span>Keywords<span class="mins">1 min</span></h3>
+    <p>Read the question twice. Circle the words that tell you <b>what to write about</b> and <b>who you are writing for</b>.</p>
+    <span class="zh">圈出關鍵字：寫甚麼、寫給誰。</span>
+    <label class="f" for="k1">My keywords</label>
+    <textarea id="k1" rows="2" placeholder="e.g. study abroad, teenagers, benefits"></textarea>
+  </div>
+
+  <div class="stepbox" id="p2">
+    <h3><span class="num">2</span>Text type<span class="mins">1 min</span></h3>
+    <p>Decide what you are writing. The format and the tone follow from this.</p>
+    <span class="zh">先定文體，格式和語氣自然跟住定。</span>
+    <div class="chips" id="typeChips">
+      <button type="button" data-v="Letter to the Editor">Letter to the Editor</button>
+      <button type="button" data-v="Article">Article</button>
+      <button type="button" data-v="Feature Article">Feature Article</button>
+    </div>
+  </div>
+
+  <div class="stepbox" id="p3">
+    <h3><span class="num">3</span>Stance and three points<span class="mins">3 min</span></h3>
+    <p>Write your position in one sentence. Then write <b>three main points</b>. For each point, write one line: what it is, and one example or detail.</p>
+    <span class="zh">一句講立場，再寫三個重點，每個重點配一個例子。</span>
+    <label class="f" for="k3">My stance</label>
+    <input type="text" id="k3" placeholder="e.g. I support studying abroad.">
+    <label class="f" for="k3b">Point 1 and example</label>
+    <input type="text" id="k3b" placeholder="e.g. independence: they do their own laundry">
+    <label class="f" for="k3c">Point 2 and example</label>
+    <input type="text" id="k3c" placeholder="e.g. language: they use English every day">
+    <label class="f" for="k3d">Point 3 and example</label>
+    <input type="text" id="k3d" placeholder="e.g. career: they meet people from other places">
+  </div>
+
+  <div class="stepbox" id="p4">
+    <h3><span class="num">4</span>What to avoid<span class="mins">2 min</span></h3>
+    <p>Look at your three points and cross out anything that does not answer the keywords. Then check the traps:</p>
+    <span class="zh">刪走離題的點，再對一對下面三個陷阱。</span>
+    <ul class="tips" style="margin-top:6px">
+      <li><b>Off topic:</b> a true point that the question did not ask for.</li>
+      <li><b>Wrong tone:</b> too casual for a letter to the editor, too stiff for a feature article.</li>
+      <li><b>No format:</b> missing salutation, title, or paragraph breaks.</li>
+    </ul>
+  </div>
+
+  <div class="stepbox" id="p5">
+    <h3><span class="num">5</span>Order the paragraphs<span class="mins">2 min</span></h3>
+    <p>Write one line for each paragraph, in order. A typical long article goes: introduction, point 1, point 2, point 3, a counter-argument and your answer to it, conclusion.</p>
+    <span class="zh">每段寫一行，排好次序。</span>
+    <label class="f" for="k5">My outline</label>
+    <textarea id="k5" rows="6" placeholder="Intro: nowadays ... my stance&#10;Point 1: ...&#10;Point 2: ...&#10;Point 3: ...&#10;Counter-argument: some people say ... but ...&#10;Conclusion: ..."></textarea>
+  </div>
+
+  <div class="stepbox" id="p6">
+    <h3><span class="num">6</span>Check the clock<span class="mins">1 min</span></h3>
+    <p>Stop planning at ten minutes, even if the plan is not perfect. A rough plan you can follow beats a perfect plan you never start.</p>
+    <span class="zh">十分鐘到就停，計劃未完美也要開始寫。</span>
+  </div>
+
+  <div class="printrow">
+    <button type="button" id="bPrint">Print my plan</button>
+    <button type="button" id="bClear">Clear the boxes</button>
+  </div>
+
+  <details id="rules">
+    <summary>Stuck? Show the rules</summary>
+    <p><b>Rule 1.</b> No sentence in the plan. Words and short phrases only.</p>
+    <p><b>Rule 2.</b> Three points, not five. Three developed points beat five thin ones.</p>
+    <p><b>Rule 3.</b> Every point needs one example: a case, a number, or a small story.</p>
+    <p><b>Rule 4.</b> One paragraph carries one main point. Do not wander.</p>
+    <p><b>Rule 5.</b> If you cannot fill the boxes in ten minutes, your topic knowledge is the problem, not your planning.</p>
+  </details>
+
+  <h2 class="ask">A worked example</h2>
+  <p class="note">From Mr Yuen's class notes, on the topic "should students study abroad?".</p>
+  <div class="eg">
+    <p><b>Topic sentence:</b> autonomy and independence.</p>
+    <p><b>Background:</b> more students in Hong Kong and overseas are going abroad.</p>
+    <p><b>Main ideas:</b> self care; they do their own laundry; they look after themselves.</p>
+    <p><b>Closing sentence:</b> always.</p>
+    <p class="mini">Notice what the plan holds: one main point, one background line, three small ideas that all point the same way. No sentences yet.</p>
+  </div>
+
+  <h2 class="ask">What the examiner looks at</h2>
+  <div class="tw">
+  <table class="t">
+    <thead><tr><th>Area</th><th>What it means for your plan</th></tr></thead>
+    <tbody>
+      <tr><td>Content</td><td>Relevancy, logic, ideas. Do your points answer the keywords?</td></tr>
+      <tr><td>Language</td><td>Tone and style that fit the text type, and accurate grammar and word choice.</td></tr>
+      <tr><td>Organisation</td><td>Format and cohesion. Paragraphs that join up, not just a list.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 class="ask">Two text types people mix up</h2>
+  <div class="tw">
+  <table class="t">
+    <thead><tr><th>Feature article</th><th>Article</th></tr></thead>
+    <tbody>
+      <tr><td>To share something</td><td>To argue a point of view</td></tr>
+      <tr><td>For readers who want something new, creative and unusual</td><td>For a school magazine or a news letter</td></tr>
+      <tr><td>Use more <b>subject</b> pronouns</td><td>Inline sharing</td></tr>
+      <tr><td>Example: a feature on a school club</td><td>Argue with a stance and concrete reasons</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 class="ask">Useful numbers</h2>
+  <ul class="tips">
+    <li>About <b>600 words</b>. Too short or too long both cost marks.</li>
+    <li>Around <b>120 words</b> per paragraph if you use three points and one counter-argument; around <b>150 words</b> if you use two points and one counter-argument.</li>
+    <li>One paragraph, one main point. Do not wander.</li>
+  </ul>
+
+  <footer>
+    <a href="../index.html">&#8592; Back to Mr Yuen's English Learning Space</a>
+  </footer>
+</div>
+
+<script src="../assets/mascot.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var STEPS = [
+    { id: "p1", secs: 60, label: "Step 1: keywords" },
+    { id: "p2", secs: 60, label: "Step 2: text type" },
+    { id: "p3", secs: 180, label: "Step 3: stance and three points" },
+    { id: "p4", secs: 120, label: "Step 4: what to avoid" },
+    { id: "p5", secs: 120, label: "Step 5: order the paragraphs" },
+    { id: "p6", secs: 60, label: "Step 6: check the clock" }
+  ];
+  var TOTAL = 600;
+
+  var clock = document.getElementById("clock");
+  var clockLbl = document.getElementById("clockLbl");
+  var bStart = document.getElementById("bStart");
+  var bReset = document.getElementById("bReset");
+  var left = TOTAL, timer = null, idx = 0;
+
+  function show() {
+    var m = Math.floor(left / 60), s = left % 60;
+    clock.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function highlight() {
+    var spent = TOTAL - left, acc = 0, current = 0;
+    for (var i = 0; i < STEPS.length; i++) {
+      acc += STEPS[i].secs;
+      if (spent < acc) { current = i; break; }
+      current = i;
+    }
+    idx = current;
+    clockLbl.textContent = STEPS[current].label;
+    for (var j = 0; j < STEPS.length; j++) {
+      document.getElementById(STEPS[j].id).classList.toggle("on", j === current && left > 0);
+    }
+  }
+
+  function tick() {
+    left--;
+    if (left <= 0) {
+      left = 0;
+      clearInterval(timer);
+      timer = null;
+      bStart.textContent = "Start";
+      show();
+      clockLbl.textContent = "Time to write. Stop planning.";
+      for (var j = 0; j < STEPS.length; j++) document.getElementById(STEPS[j].id).classList.remove("on");
+      if (window.Mascot) window.Mascot.say("Ten minutes are up. Pen down, start writing!", "alert", 4000);
+      return;
+    }
+    show();
+    highlight();
+  }
+
+  bStart.addEventListener("click", function () {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      bStart.textContent = "Resume";
+      return;
+    }
+    if (left === 0) { left = TOTAL; }
+    bStart.textContent = "Pause";
+    highlight();
+    timer = setInterval(tick, 1000);
+  });
+
+  bReset.addEventListener("click", function () {
+    if (timer) { clearInterval(timer); timer = null; }
+    left = TOTAL;
+    bStart.textContent = "Start";
+    clockLbl.textContent = "Step 1: keywords";
+    show();
+    for (var j = 0; j < STEPS.length; j++) document.getElementById(STEPS[j].id).classList.remove("on");
+  });
+
+  var chips = document.getElementById("typeChips").querySelectorAll("button");
+  for (var c = 0; c < chips.length; c++) {
+    chips[c].addEventListener("click", function () {
+      for (var k = 0; k < chips.length; k++) chips[k].classList.remove("sel");
+      this.classList.add("sel");
+    });
+  }
+
+  document.getElementById("bPrint").addEventListener("click", function () { window.print(); });
+  document.getElementById("bClear").addEventListener("click", function () {
+    var boxes = document.querySelectorAll("textarea, input[type=text]");
+    for (var i = 0; i < boxes.length; i++) boxes[i].value = "";
+  });
+
+  show();
+  if (window.Mascot) window.Mascot.say("Ten minutes, six steps. Press Start when you have your question.", "happy", 4200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a6b">
+<title>Email Quest</title>
+<style>
+:root{
+  --bg:#0f1433; --bg2:#1b2259; --card:#ffffff; --ink:#1a1d33; --muted:#6b7091;
+  --brand:#4c5bd4; --brand2:#7c5cf0; --ok:#18a06a; --bad:#e0483e; --gold:#f5b942;
+  --line:#e4e6f2; --chip:#eef0fb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;padding:12px 12px 28px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;align-items:center;gap:8px;color:#fff;padding:4px 2px}
+.hud .pill{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.hud .time{margin-left:auto;font-variant-numeric:tabular-nums}
+.hud .time.low{background:var(--bad)}
+.locks{display:flex;gap:6px;justify-content:center}
+.lock{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:17px;transition:transform .2s,background .2s}
+.lock.done{background:var(--gold);transform:scale(1.06)}
+.lock.now{background:#fff;color:var(--brand)}
+.card{background:var(--card);border-radius:18px;padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1{font-size:24px;margin:0 0 6px;line-height:1.25}
+h2{font-size:19px;margin:0 0 8px;line-height:1.3}
+p{margin:0 0 10px;line-height:1.55;font-size:16px}
+.muted{color:var(--muted);font-size:14px}
+.scene{border-radius:14px;padding:16px 92px 16px 16px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
+.scene .doodle{position:absolute;right:10px;top:8px;width:68px;background:#fffdf8;border-radius:14px;padding:3px 3px 0}
+.scene .doodle svg{display:block;width:100%;height:auto}
+.scene.wide{padding-right:118px}
+.scene.wide .doodle{width:96px}
+.scene .emo{font-size:40px;line-height:1}
+.scene .ttl{font-size:20px;font-weight:700;margin-top:6px}
+.scene .sub{font-size:14px;opacity:.92;margin-top:4px}
+.s1{background:linear-gradient(135deg,#4c5bd4,#2f3aa8)}
+.s2{background:linear-gradient(135deg,#f2994a,#eb5757)}
+.s3{background:linear-gradient(135deg,#18a06a,#0e7c9e)}
+.s4{background:linear-gradient(135deg,#7c5cf0,#4c5bd4)}
+.s5{background:linear-gradient(135deg,#f2c94c,#f2994a)}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
+input[type=text]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-size:16px;outline:none}
+input[type=text]:focus{border-color:var(--brand)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;width:100%}
+.btn{background:var(--brand);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:var(--chip);color:var(--brand)}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--line)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.opt{display:block;text-align:left;background:#fff;border:2px solid var(--line);color:var(--ink);font-weight:600;margin-bottom:10px;padding:14px 14px;border-radius:14px;line-height:1.35}
+.opt:hover{border-color:var(--brand)}
+.opt.right{background:#e8f7f0;border-color:var(--ok);color:#0d6b46}
+.opt.wrong{background:#fdeceb;border-color:var(--bad);color:#a3271f}
+.opt.dim{opacity:.55}
+.qtext{font-size:18px;line-height:1.5;margin:6px 0 14px}
+.blank{display:inline-block;min-width:74px;border-bottom:3px solid var(--brand);margin:0 4px;text-align:center;color:var(--brand);font-weight:700}
+.badge{display:inline-block;background:var(--chip);color:var(--brand);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.badge.l1{background:#e8f7f0;color:#0d6b46}
+.badge.l2{background:#eef0fb;color:var(--brand)}
+.badge.l3{background:#f3ecff;color:#6b3fd6}
+.fb{border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-size:15px;line-height:1.5}
+.fb.ok{background:#e8f7f0;color:#0d6b46}
+.fb.no{background:#fdeceb;color:#a3271f}
+.fb b{display:block;margin-bottom:4px}
+.fb .ex{display:block;margin-top:6px;color:#44506b}
+.progress{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:2px 0 12px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));width:0;transition:width .25s}
+.help{background:var(--chip);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.help summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--brand)}
+.help ul{margin:8px 0 0;padding-left:18px}
+.help li{font-size:14px;line-height:1.5;margin-bottom:6px}
+.help li.head{list-style:none;margin-left:-18px;font-weight:700;color:var(--brand);margin-top:6px}
+.hide{display:none!important}
+.center{text-align:center}
+.rank{font-size:22px;font-weight:800;color:var(--brand);margin:4px 0 2px}
+.stats{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+.stat{display:flex;align-items:center;gap:10px}
+.stat .nm{width:42%;font-size:14px;font-weight:700}
+.stat .bar{flex:1;height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.stat .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.stat .val{width:42px;text-align:right;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.todo{background:#fff7e6;border:1px solid #f5d78e;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.todo h3{margin:0 0 4px;font-size:15px}
+.todo ul{margin:0;padding-left:18px}
+.todo li{font-size:14px;line-height:1.5;margin-bottom:4px}
+.miss{border-left:4px solid var(--bad);padding:6px 0 6px 10px;margin-bottom:10px;font-size:14px;line-height:1.45}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--chip);border-radius:10px;padding:10px;word-break:break-all;margin:8px 0}
+.small{font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:.95}
+svg.radar{width:100%;height:auto;max-width:360px;display:block;margin:0 auto}
+.pcard{position:relative;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 12px 12px 44px;margin:0 0 10px;font-size:15px;line-height:1.45;cursor:pointer;text-align:left;color:var(--ink);font-weight:600;width:100%}
+.pcard .lbl{position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--brand)}
+.pcard .ord{position:absolute;right:10px;top:10px;min-width:26px;height:26px;border-radius:50%;background:var(--gold);color:#3b2a00;display:none;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.pcard.sel{border-color:var(--brand)}
+.pcard.ok{border-color:var(--ok);background:#e8f7f0}
+.pcard.no{border-color:var(--bad);background:#fdeceb}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <div class="pill" id="hud-streak">&#128293; <span id="streak">0</span></div>
+    <div class="pill" id="hud-q">Q <span id="qnum">0</span></div>
+    <div class="pill time" id="hud-time">10:00</div>
+  </div>
+  <div class="locks" id="locks"></div>
+
+  <section class="card" id="s-start">
+    <p class="muted small" style="margin:0 0 10px"><a href="index.html" style="color:var(--brand);font-weight:700">&#8592; Back to Unit 2 materials</a></p>
+    <div class="scene s1">
+      <div class="doodle" id="doodle-start"></div>
+      <div class="emo" id="st-emo"></div>
+      <div class="ttl" id="st-title"></div>
+      <div class="sub" id="st-sub"></div>
+    </div>
+    <p id="st-intro"></p>
+    <p class="muted" id="st-how"></p>
+    <label for="name">Your name</label>
+    <input type="text" id="name" placeholder="e.g. Chan Tai Man" autocomplete="name">
+    <label for="cls">Your class</label>
+    <input type="text" id="cls" placeholder="e.g. 4A" autocomplete="off">
+    <p class="muted small" id="start-err" style="color:var(--bad);display:none">Please type your name and class first.</p>
+    <button class="btn" id="btn-start" style="margin-top:6px">Start the quest</button>
+  </section>
+
+  <section class="card hide" id="s-chapter">
+    <div class="scene" id="ch-scene">
+      <div class="doodle" id="doodle-door"></div>
+      <div class="emo" id="ch-emo"></div>
+      <div class="ttl" id="ch-title"></div>
+      <div class="sub" id="ch-sub"></div>
+    </div>
+    <p id="ch-story"></p>
+    <details class="help" id="ch-help"><summary>The rules for this desk (tap to open)</summary><ul id="ch-rules"></ul></details>
+    <button class="btn" id="btn-chapter">Open the desk</button>
+  </section>
+
+  <section class="card hide" id="s-question">
+    <div class="progress"><i id="qbar"></i></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span class="badge" id="q-list"></span>
+      <span class="badge" id="q-level"></span>
+      <span class="muted small" id="q-adapt" style="margin-left:auto"></span>
+    </div>
+    <div class="qtext" id="q-text"></div>
+    <div id="q-opts"></div>
+    <div id="q-order" class="hide"></div>
+    <div id="q-type" class="hide">
+      <input type="text" id="type-in" placeholder="Type your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt" id="btn-hint">Hint</button>
+        <button class="btn" id="btn-check">Check</button>
+      </div>
+      <p class="muted small" id="hint-txt" style="margin-top:8px"></p>
+    </div>
+    <details class="help" id="q-rules-box"><summary>Stuck? Show the rules</summary><ul id="q-rules"></ul></details>
+    <div id="q-fb"></div>
+    <button class="btn hide" id="btn-next">Next</button>
+  </section>
+
+  <section class="card hide" id="s-end">
+    <div class="center">
+      <div class="scene s5 wide" style="margin-bottom:10px">
+        <div class="doodle" id="doodle-end"></div>
+        <div class="emo">&#127881;</div>
+        <div class="ttl">The issue goes to press!</div>
+        <div class="sub" id="end-sub"></div>
+      </div>
+      <div class="rank" id="end-rank"></div>
+      <p class="muted" id="end-line"></p>
+    </div>
+    <div id="radar-wrap"></div>
+    <div class="stats" id="end-stats"></div>
+    <div id="end-todo"></div>
+    <div id="end-miss"></div>
+    <hr style="border:0;border-top:2px solid var(--line);margin:14px 0">
+    <h2>Send your result to your teacher</h2>
+    <p class="muted small">Tap the button below. If it does not work, copy the code and show it to your teacher.</p>
+    <button class="btn" id="btn-send">Send my result</button>
+    <p class="muted small" id="send-msg" style="margin-top:8px"></p>
+    <label for="code">Your result code</label>
+    <div class="code" id="code"></div>
+    <p class="muted small">The code reads: class | name | five scores | accuracy | correct out of total | seconds used.</p>
+    <div class="row">
+      <button class="btn alt" id="btn-copy">Copy code</button>
+      <button class="btn alt" id="btn-save">Save as file</button>
+    </div>
+    <button class="btn ghost" id="btn-again" style="margin-top:12px">Play again</button>
+    <a class="btn ghost" href="index.html" style="display:block;text-align:center;margin-top:10px;text-decoration:none">Back to Unit 2 materials</a>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ================= TEACHER EDITING AREA =================
+   1. GAME_SECONDS : how long the game lasts (600 = 10 minutes)
+   2. PER_DOOR     : questions per desk (6 x 5 desks = 30 questions, then a bonus round)
+   3. START_LEVEL  : 1 = start easy (recommended for weaker students)
+   4. SUBMIT_URL   : paste the Power Automate "When an HTTP request is received" URL here.
+   5. FORM_URL     : paste your Microsoft Form pre-filled link template here, with {name} {class}
+                      {code} {score} {accuracy} {time} {s1} {s2} {s3} {s4} {s5} {weakest}.
+   6. The skills live in LISTS, one list per desk. Each skill has:
+        skill  a short name, shown in the feedback and on the end screen
+        zh     the Chinese name of the skill (check these before sharing)
+        rule   the rule in simple words, shown after every answer
+        qs     the questions. Each one has:
+                 k    "pick" (choose the best), "fix" (repair a weak sentence),
+                      "gap" (fill the blank), "order" (put the parts in order),
+                      "type" (type the answer, hard level only)
+                 q    the question
+                 good the correct answer
+                 bad  two wrong answers that look tempting
+                 why  one line explaining the answer
+               An "order" question uses parts instead of good/bad, in the correct order.
+               A "type" question uses ans (and alt for other accepted spellings).
+   ======================================================== */
+const CONFIG = {
+  GAME_SECONDS: 600,
+  PER_DOOR: 6,
+  START_LEVEL: 1,
+  SUBMIT_URL: "",
+  FORM_URL: ""
+};
+
+const GAME = {
+  title: "The Editor's Desk: Email Quest",
+  emo: "&#9993;",
+  sub: "Five desks. Ten minutes. Thirty email skills.",
+  intro: "You are the new assistant editor at Asia Life. Five desks stand between you and the press deadline, and each desk tests one part of writing an email.",
+  how: "The questions change with you: get them right and they get harder, get them wrong and they get easier. A skill can come back, but it is always asked in a different way. Stuck? Open the rules under the question. When the bell rings you get your own stats chart."
+};
+
+/* The five stats on the chart. Each one is one desk. */
+const STATS = [
+  {id:"inbox",  name:"Anatomy and order",   short:"Anatomy",  note:"Part 1"},
+  {id:"tone",   name:"Tone and register",   short:"Tone",     note:"Part 1"},
+  {id:"notes",  name:"Notes into requests", short:"Requests", note:"Part 2"},
+  {id:"advice", name:"Advice and strength", short:"Advice",   note:"Paper 2"},
+  {id:"redpen", name:"Level 3 to Level 4",  short:"Red pen",  note:"Part 3"}
+];
+
+const CHAPTERS = [
+  {stat:"inbox",  emo:"&#128229;", cls:"s1", title:"The Inbox",       sub:"Desk 1 of 5", story:"Every email has the same parts in the same order. Get them right before you write a word."},
+  {stat:"tone",   emo:"&#128172;", cls:"s2", title:"The Tone Desk",   sub:"Desk 2 of 5", story:"A work email is not a chat message, and a request is not an order. Choose the right voice."},
+  {stat:"notes",  emo:"&#128221;", cls:"s3", title:"The Notes Desk",  sub:"Desk 3 of 5", story:"The Data File gives you notes, not sentences. Turn every note into a request she can act on."},
+  {stat:"advice", emo:"&#128161;", cls:"s4", title:"The Advice Desk", sub:"Desk 4 of 5", story:"Advice has a strength: should, could, must. Give the advice, then say why it helps."},
+  {stat:"redpen", emo:"&#9998;",   cls:"s5", title:"The Red Pen",     sub:"Desk 5 of 5", story:"These sentences come from Level 3 answers. Find the weak one and make it Level 4."}
+];
+
+const LISTS = {
+inbox: {name:"Anatomy and order", items:[
+ {id:"s1", skill:"Subject line", zh:"主旨行", rule:"The subject line names the topic in a few words, so the reader knows what the email is about.",
+  qs:[
+   {k:"pick", q:"You are emailing Queenie about changes to her article. Which subject line is best?",
+    good:"Changes to your article on plastic surgery holidays",
+    bad:["Important Reminds","Hello!"],
+    why:"It names the topic. The others are vague, and one has an error."},
+   {k:"fix", q:"A classmate wrote the subject line “Important Reminds”. Which one is better?",
+    good:"Revisions needed: your article on plastic surgery holidays",
+    bad:["Important Reminders","Article"],
+    why:"Specific beats vague, and the spelling is right."}
+  ]},
+ {id:"s2", skill:"Salutation", zh:"稱呼", rule:"Use the reader's name if you know it. Use Dear Sir/Madam only when you do not know the name.",
+  qs:[
+   {k:"pick", q:"You know the writer is called Queenie Lau. How do you start the email?",
+    good:"Dear Queenie,",
+    bad:["Dear Sir/Madam,","To whom it may concern,"],
+    why:"You know her name, so use it."},
+   {k:"pick", q:"You are writing to an organisation and you do not know anyone's name. How do you start?",
+    good:"Dear Sir/Madam,",
+    bad:["Dear Queenie,","Dear Editor, sir,"],
+    why:"No name, so Dear Sir/Madam is the safe choice."}
+  ]},
+ {id:"s3", skill:"Sign-off pairs", zh:"結語配對", rule:"Dear + a name goes with Yours sincerely. Dear Sir/Madam goes with Yours faithfully.",
+  qs:[
+   {k:"pick", q:"You began with “Dear Queenie,”. How do you end the email?",
+    good:"Yours sincerely,",
+    bad:["Yours faithfully,","Cheers,"],
+    why:"A name at the top means sincerely at the bottom."},
+   {k:"pick", q:"You began with “Dear Sir/Madam,”. How do you end the email?",
+    good:"Yours faithfully,",
+    bad:["Yours sincerely,","Lots of love,"],
+    why:"No name at the top means faithfully at the bottom."},
+   {k:"type", q:"Type the sign-off that goes with “Dear Chris,”.",
+    ans:"Yours sincerely", alt:["Yours sincerely,","yours sincerely"],
+    why:"Dear + name pairs with Yours sincerely."}
+  ]},
+ {id:"s4", skill:"Opening", zh:"開首", rule:"Open warmly: thank the reader first. A cold opening sounds like a complaint.",
+  qs:[
+   {k:"pick", q:"Which opening is better for an email about changes?",
+    good:"It is nice to receive your article on plastic surgery holidays.",
+    bad:["I am writing to remind you of the rules.","You have made a lot of mistakes."],
+    why:"Warm first, requests after."},
+   {k:"fix", q:"A classmate wrote: “I am writing to remind you of the rules.” Which sentence fixes it?",
+    good:"It is nice to receive your article, and I have a few suggestions.",
+    bad:["I am writing to remind you of the rules again.","You must follow the rules."],
+    why:"Replace the reminder with a warm thank-you."}
+  ]},
+ {id:"s5", skill:"Deadline", zh:"期限", rule:"Say when you need it, and why. A request without a date can wait forever.",
+  qs:[
+   {k:"pick", q:"Which closing sentence is most useful to the reader?",
+    good:"Could you send the revised article by Friday? We go to print on Monday.",
+    bad:["Please send it soon.","Send it back to me."],
+    why:"It gives a date and a reason."},
+   {k:"pick", q:"Where does the deadline belong?",
+    good:"Near the end, after the requests.",
+    bad:["In the subject line only.","Before the opening."],
+    why:"Opening, then requests, then the deadline, then the close."}
+  ]},
+ {id:"s6", skill:"Email order", zh:"電郵順序", rule:"Opening, then requests, then the deadline, then a warm close and the sign-off.",
+  qs:[
+   {k:"order", q:"Put the parts of this email in the right order.",
+    parts:["It is nice to receive your article on plastic surgery holidays.",
+           "Could you add a title to the article?",
+           "Could you send the revised article by Friday?",
+           "We look forward to your revised article. Yours sincerely, Marty Poon"],
+    why:"Opening, request, deadline, warm close and sign-off."},
+   {k:"pick", q:"Which sentence comes last in the email?",
+    good:"We look forward to your revised article. Yours sincerely, Marty Poon",
+    bad:["Could you add a title to the article?","It is nice to receive your article."],
+    why:"The warm close and the sign-off always finish."}
+  ]}
+]},
+
+tone: {name:"Tone and register", items:[
+ {id:"t1", skill:"Work register", zh:"工作語域", rule:"At work: please, could you..., we look forward to... No slang and no shortcuts.",
+  qs:[
+   {k:"pick", q:"You are writing to a colleague at work. Which sentence fits?",
+    good:"Could you please check the spelling of the guest's name?",
+    bad:["Can u check the name lol","Check the name!!"],
+    why:"Polite and complete, with no slang."},
+   {k:"gap", q:"Could you ___ check the spelling of the guest's name?",
+    good:"please", bad:["lol","now"],
+    why:"Please and could you are the work words."},
+   {k:"type", q:"Type the word that makes a work request polite: Could you ___ check the name?",
+    ans:"please", alt:[],
+    why:"Please is the polite work word."}
+  ]},
+ {id:"t2", skill:"Friends register", zh:"朋友語域", rule:"With friends: it's, dashes, exclamation marks, Cheers and your first name.",
+  qs:[
+   {k:"pick", q:"You are emailing your best friend. Which ending fits?",
+    good:"Cheers, Marty",
+    bad:["Yours faithfully, Marty Poon","I look forward to your reply. Yours sincerely, Marty Poon"],
+    why:"Friends get a first name and Cheers."},
+   {k:"pick", q:"Which sentence sounds like a friend, not a boss?",
+    good:"It's great to hear from you!",
+    bad:["I am writing to inform you that I have received your message.","Please find attached the document."],
+    why:"A contraction and an exclamation mark are friendly."}
+  ]},
+ {id:"t3", skill:"Soften a command", zh:"把命令變成請求", rule:"Turn a command into a request with could you or please.",
+  qs:[
+   {k:"fix", q:"A classmate wrote: “You must add a title.” Which version is better?",
+    good:"Could you add a title to the article?",
+    bad:["You must add a title now.","Add a title."],
+    why:"A question with could you is a request, not an order."},
+   {k:"pick", q:"Which sentence asks without ordering?",
+    good:"Could you make the title a little bigger?",
+    bad:["Make the title bigger.","You have to make the title bigger."],
+    why:"Could you... asks. The others tell."}
+  ]},
+ {id:"t4", skill:"Own words", zh:"用自己的話", rule:"Do not copy the Data File. Reword it so that it fits your reader.",
+  qs:[
+   {k:"pick", q:"The Data File says the magazine “retains the rights”. Which sentence shows your own words?",
+    good:"The magazine keeps the rights to your article.",
+    bad:["The magazine returns the rights to your article.","The magazine retains the rights."],
+    why:"Re-worded and accurate. Returns changes the meaning; word-for-word copying loses marks."},
+   {k:"pick", q:"Why is copying the Data File word for word a problem?",
+    good:"The marker wants your own words, and copied phrases may not fit the reader.",
+    bad:["It is too long.","It is not allowed in the answer book."],
+    why:"Language marks reward your own wording."}
+  ]},
+ {id:"t5", skill:"Nothing extra", zh:"不加多餘內容", rule:"Write the five points and nothing more. Extra information loses content marks.",
+  qs:[
+   {k:"pick", q:"The Data File does not mention the price of the trip. Should you write about the price?",
+    good:"No. Write only the five points in the Data File.",
+    bad:["Yes, it makes the email longer.","Yes, it shows you are helpful."],
+    why:"Content marks want all five points, accurate, and nothing extra."},
+   {k:"pick", q:"Which sentence would you leave out?",
+    good:"By the way, I went to Thailand last summer.",
+    bad:["Could you add a title to the article?","Could you send the revised article by Friday?"],
+    why:"It is not in the Data File, so it is extra."}
+  ]},
+ {id:"t6", skill:"Polite, not rude", zh:"有禮而不無禮", rule:"Help, do not attack. Say what is missing, then ask for it.",
+  qs:[
+   {k:"fix", q:"A classmate wrote: “Your article is full of errors.” Which version is better?",
+    good:"Your article is interesting, but a few changes are needed before we print it.",
+    bad:["Your article is full of errors.","You did a terrible job."],
+    why:"Same message, polite tone."},
+   {k:"pick", q:"Which sentence is polite and still clear?",
+    good:"You missed out the title, so could you add one?",
+    bad:["You forgot the title again.","There is no title, obviously."],
+    why:"It states the problem and asks for the fix."}
+  ]}
+]},
+
+notes: {name:"Notes into requests", items:[
+ {id:"n1", skill:"Note into request", zh:"把筆記變成請求", rule:"A note is not a sentence. Turn it into a request for the reader.",
+  qs:[
+   {k:"pick", q:"The note says: “Title: missing”. Which sentence turns it into a request?",
+    good:"You missed out the title, so could you add one?",
+    bad:["Titles must not be more than 80 characters long.","Title: missing."],
+    why:"It tells her what to do. The other one recites a rule and never asks."},
+   {k:"pick", q:"The note says: “Photo caption: none”. Which sentence is a request?",
+    good:"Could you add a caption under the photo?",
+    bad:["Photo captions are important.","Photo caption: none."],
+    why:"A request names the action."}
+  ]},
+ {id:"n2", skill:"Accurate numbers", zh:"數字要準確", rule:"Copy the numbers exactly. A wrong number is a content error.",
+  qs:[
+   {k:"pick", q:"The Data File says the article must be no more than 900 words. Which sentence is accurate?",
+    good:"Please keep the article to 900 words.",
+    bad:["Please keep the article to 800 words.","Please keep the article short."],
+    why:"900 is the number in the Data File."},
+   {k:"pick", q:"A classmate wrote 800 instead of 900. What does the marker do?",
+    good:"Takes it as a content error, because the number is wrong.",
+    bad:["Gives extra marks for a smaller number.","Ignores it."],
+    why:"Accuracy is part of the content marks."}
+  ]},
+ {id:"n3", skill:"One request per line", zh:"每行一個要求", rule:"Put each request on its own line, so the reader can tick them off.",
+  qs:[
+   {k:"pick", q:"You have five changes to ask for. How should you present them?",
+    good:"One request per line, like a list.",
+    bad:["All five in one long sentence.","Two or three in each paragraph, mixed together."],
+    why:"A list is easy to follow and easy to check."},
+   {k:"pick", q:"Why does one request per line help?",
+    good:"The reader can see every point and answer them one by one.",
+    bad:["It looks longer.","It saves words."],
+    why:"Organisation marks reward a clear layout."}
+  ]},
+ {id:"n4", skill:"All five points", zh:"五點齊全", rule:"Before you send, count the points. Five in, five out.",
+  qs:[
+   {k:"pick", q:"You have written four of the five changes. What should you do?",
+    good:"Find the fifth point in the Data File and add it.",
+    bad:["Send the email anyway.","Add a new point of your own."],
+    why:"A missing point is a lost content mark."},
+   {k:"pick", q:"Which habit stops you from missing a point?",
+    good:"Tick each point in the Data File as you write it.",
+    bad:["Write quickly and hope.","Add an extra paragraph at the end."],
+    why:"Ticking as you go is the check."}
+  ]},
+ {id:"n5", skill:"Deadline and reason", zh:"期限和理由", rule:"Give the date and the reason, so the reader knows why it matters.",
+  qs:[
+   {k:"pick", q:"Which sentence gives a deadline and a reason?",
+    good:"Could you send it by Friday? We go to print on Monday.",
+    bad:["Please send it as soon as possible.","We need it back."],
+    why:"A date plus a reason is hard to ignore."},
+   {k:"pick", q:"The editor says the magazine goes to print on Monday. What should the email say?",
+    good:"We go to print on Monday, so could you send it by Friday?",
+    bad:["Send it before Monday if you can.","The magazine prints on Mondays."],
+    why:"It turns a fact into a request with a deadline."}
+  ]},
+ {id:"n6", skill:"Check before you send", zh:"寄出前檢查", rule:"Read your email once for the points, once for the tone, once for the ending.",
+  qs:[
+   {k:"pick", q:"You have finished the email. What is the last thing to check?",
+    good:"That the ending has a warm close and a full sign-off.",
+    bad:["That the email is longer than one page.","That you have used every word in the Data File."],
+    why:"A missing sign-off is an easy mark to lose."},
+   {k:"order", q:"Put this checking list in the order you would use it.",
+    parts:["Count the five points.",
+           "Read the requests for tone.",
+           "Check the deadline.",
+           "Check the warm close and the sign-off."],
+    why:"Content, tone, deadline, ending."}
+  ]}
+]},
+
+advice: {name:"Advice and strength", items:[
+ {id:"a1", skill:"should = advice", zh:"should 表示建議", rule:"should, ought to and had better give advice. must and have to leave no choice.",
+  qs:[
+   {k:"pick", q:"Your friend sleeps three hours a night before the exam. Which sentence gives advice?",
+    good:"You should stop by 11 p.m., because your brain needs sleep.",
+    bad:["You must stop by 11 p.m.","Stop by 11 p.m.!"],
+    why:"Should advises. Must and the imperative order."},
+   {k:"pick", q:"Which word means there is no choice?",
+    good:"must", bad:["could","might"],
+    why:"Must, have to and need to leave no choice."},
+   {k:"type", q:"Type the word that gives advice, not an order: You ___ stop by 11 p.m.",
+    ans:"should", alt:["ought to"],
+    why:"Should is advice. Must is an order."}
+  ]},
+ {id:"a2", skill:"could = soft option", zh:"could 表示溫和建議", rule:"could and might want to offer an option, not an order.",
+  qs:[
+   {k:"pick", q:"Your cousin wants a new hobby. Which is the softest suggestion?",
+    good:"You could try pickleball.",
+    bad:["You must play pickleball.","Play pickleball."],
+    why:"Could offers. The others push."},
+   {k:"pick", q:"Which sentence offers a choice?",
+    good:"You might want to join the school choir.",
+    bad:["You have to join the school choir.","Join the school choir."],
+    why:"Might want to is soft."}
+  ]},
+ {id:"a3", skill:"If I were you, I would...", zh:"如果我是你，我會……", rule:"If I were you, I would + base verb.",
+  qs:[
+   {k:"gap", q:"If I were you, I ___ leave the phone outside the bedroom.",
+    good:"would", bad:["will","am"],
+    why:"If I were you, I would + base verb."},
+   {k:"pick", q:"Which sentence is correct?",
+    good:"If I were you, I would practise in front of a mirror.",
+    bad:["If I was you, I would practise in front of a mirror.","If I were you, I will practise in front of a mirror."],
+    why:"Were + would + base verb."}
+  ]},
+ {id:"a4", skill:"You could try + V-ing", zh:"You could try + 動詞-ing", rule:"After try in this frame, use the -ing form.",
+  qs:[
+   {k:"gap", q:"You could try ___ in front of a mirror.",
+    good:"practising", bad:["practise","to practise"],
+    why:"You could try + V-ing."},
+   {k:"pick", q:"Which sentence is correct?",
+    good:"You could try recording yourself once a day.",
+    bad:["You could try record yourself once a day.","You could try to recording yourself once a day."],
+    why:"Try + V-ing."}
+  ]},
+ {id:"a5", skill:"Why don't you + base verb", zh:"Why don't you + 原形動詞", rule:"Why don't you takes the base verb. I suggest takes V-ing.",
+  qs:[
+   {k:"gap", q:"Why don't you ___ a fixed sleep schedule?",
+    good:"set", bad:["setting","to set"],
+    why:"Why don't you + base verb."},
+   {k:"gap", q:"I suggest ___ the two clubs that matter most.",
+    good:"keeping", bad:["keep","to keep"],
+    why:"I suggest + V-ing."}
+  ]},
+ {id:"a6", skill:"Advice, then why", zh:"建議後說理由", rule:"Give the advice, then say why it helps the reader.",
+  qs:[
+   {k:"pick", q:"Which sentence earns the mark?",
+    good:"You should record yourself, because it helps you hear your own mistakes.",
+    bad:["You should record yourself.","Record yourself."],
+    why:"The reason is the extra mark."},
+   {k:"pick", q:"Which reason belongs to this advice: “You should silence your phone while revising”?",
+    good:"because every buzz pulls your attention away",
+    bad:["because phones are expensive","because revision is boring"],
+    why:"The reason must explain the advice."}
+  ]}
+]},
+
+redpen: {name:"Level 3 to Level 4", items:[
+ {id:"r1", skill:"Subject line fix", zh:"改正主旨行", rule:"A vague subject line with an error is a Level 3 sign.",
+  qs:[
+   {k:"fix", q:"A classmate wrote the subject line “Important Reminds”. Which is better?",
+    good:"Changes to your article on plastic surgery holidays",
+    bad:["Important Reminds","Important Reminders"],
+    why:"Name the topic, and spell it correctly."},
+   {k:"pick", q:"What is wrong with “Important Reminds”?",
+    good:"It is vague and it has a spelling error.",
+    bad:["It is too long.","It uses capital letters."],
+    why:"Vague, plus the wrong word."}
+  ]},
+ {id:"r2", skill:"Cold opening fix", zh:"改正冷淡的開首", rule:"Open with something warm, not with a reminder.",
+  qs:[
+   {k:"fix", q:"A classmate opened with “I am writing to remind you...”. Which opening is better?",
+    good:"It is nice to receive your article on plastic surgery holidays.",
+    bad:["I am writing to remind you of the rules.","I am writing to tell you the problems."],
+    why:"Warm beats cold."},
+   {k:"pick", q:"Why does the marker prefer the warm opening?",
+    good:"It sounds helpful, not like a complaint.",
+    bad:["It is longer.","It copies the Data File."],
+    why:"Tone is part of the language marks."}
+  ]},
+ {id:"r3", skill:"Rule into request", zh:"把規則變成請求", rule:"Do not recite the rule. Tell the reader what to do.",
+  qs:[
+   {k:"fix", q:"A classmate wrote: “Titles must not be more than 80 characters long.” Which is better?",
+    good:"Could you add a title, and keep it under 80 characters?",
+    bad:["Titles must not be more than 80 characters long.","The rule is 80 characters."],
+    why:"She needs a request, not a rule."},
+   {k:"pick", q:"What has the Level 3 answer done wrong?",
+    good:"It recites the rule and never asks her to do anything.",
+    bad:["It is too short.","It uses a long word."],
+    why:"A request has an action in it."}
+  ]},
+ {id:"r4", skill:"Copied phrase fix", zh:"改正照抄的句子", rule:"Reword the Data File, and keep the meaning right.",
+  qs:[
+   {k:"fix", q:"A classmate wrote: “The magazine returns the rights.” Which is better?",
+    good:"The magazine keeps the rights to your article.",
+    bad:["The magazine returns the rights to your article.","The magazine retains the rights."],
+    why:"Own words, and the right meaning."},
+   {k:"pick", q:"What is wrong with “returns the rights”?",
+    good:"It copies the Data File and changes the meaning.",
+    bad:["It is too polite.","It is a question."],
+    why:"Copying loses marks, and the wrong word loses the meaning."}
+  ]},
+ {id:"r5", skill:"Ending fix", zh:"改正結尾", rule:"Close warmly, and write look forward to, not looking forwards to.",
+  qs:[
+   {k:"fix", q:"A classmate wrote: “We are looking forwards to your reply.” Which is better?",
+    good:"We look forward to your revised article.",
+    bad:["We are looking forwards to your reply.","We look forward to your reply."],
+    why:"No -s on forward, and name what you are waiting for."},
+   {k:"gap", q:"We look forward to ___ from you.",
+    good:"hearing", bad:["hear","heard"],
+    why:"Look forward to + V-ing."},
+   {k:"type", q:"Type the correct form: We look forward to ___ from you.",
+    ans:"hearing", alt:[],
+    why:"Look forward to is followed by V-ing."}
+  ]},
+ {id:"r6", skill:"Sign-off fix", zh:"補回結語", rule:"Finish with a sign-off, your name and your role.",
+  qs:[
+   {k:"pick", q:"Which ending is complete?",
+    good:"Yours sincerely, Marty Poon, Assistant to the editor",
+    bad:["Yours sincerely","Thanks"],
+    why:"Sign-off, name and role."},
+   {k:"pick", q:"A classmate ended with “We look forward to your reply.” and nothing else. What is missing?",
+    good:"The sign-off, the name and the role.",
+    bad:["A longer sentence.","Another request."],
+    why:"Finish properly."}
+  ]}
+]}
+};
+
+/* Extra wrong answers for the harder levels. They are filtered so that
+   nothing here can repeat the correct answer of a question. */
+const POOL = {
+  inbox: ["Hello there","Thanks a lot","See you soon","Please do it","I am writing to you","ASAP","No way","Dear Reader"],
+  tone: ["Can u fix it lol","You must do it now","Do it!!!","Whatever","Send it.","I do not care","Yo","Fix it pls"],
+  notes: ["Write it all in one paragraph","Send it without checking","Copy the Data File word for word","Add a new point of your own","Leave the deadline out","Use 800 words","Write a very long email","Skip the fifth point"],
+  advice: ["Do it now","It is not my problem","Maybe you can try","Stop it","Never mind","You will","Whatever you like","No way"],
+  redpen: ["Important Reminds","I am writing to remind you","We are looking forwards to your reply","The magazine returns the rights","Titles must not be more than 80 characters long","Thanks","Hello","Send it back"]
+};
+/* ================= END TEACHER EDITING AREA ================= */
+
+/* ================= ENGINE ================= */
+const $ = id => document.getElementById(id);
+let S = null, timerId = null;
+
+const SHUF = a => {
+  const b = a.slice();
+  for(let i = b.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = b[i]; b[i] = b[j]; b[j] = t;
+  }
+  return b;
+};
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const norm = s => String(s).toLowerCase()
+  .replace(/[\u2018\u2019']/g,"")
+  .replace(/[-\u2013\u2014]/g," ")
+  .replace(/[^a-z0-9 ]/g," ")
+  .replace(/\s+/g," ")
+  .trim();
+const allItems = () => STATS.reduce((n,st) => n + LISTS[st.id].items.length, 0);
+
+function show(id){
+  ["s-start","s-chapter","s-question","s-end"].forEach(s => $(s).classList.toggle("hide", s !== id));
+  window.scrollTo(0,0);
+}
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  setTimeout(() => t.classList.remove("on"), 1800);
+}
+function fmt(sec){
+  const m = Math.floor(sec/60), s = sec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function beep(ok){
+  try{
+    const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = ok ? 660 : 220;
+    g.gain.value = 0.08; o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + (ok ? 0.12 : 0.2));
+  }catch(e){}
+}
+
+function buildLocks(){
+  const box = $("locks"); box.innerHTML = "";
+  CHAPTERS.forEach((c,i) => {
+    const d = document.createElement("div");
+    let cls = "lock";
+    if(S && (S.final || S.chapter > i)) cls += " done";
+    else if(S && S.chapter === i) cls += " now";
+    d.className = cls;
+    d.innerHTML = "&#128221;";
+    box.appendChild(d);
+  });
+}
+
+function startGame(){
+  const name = $("name").value.trim(), cls = $("cls").value.trim();
+  if(!name || !cls){ $("start-err").style.display = "block"; return; }
+  $("start-err").style.display = "none";
+  S = {
+    name, cls, timeLeft: CONFIG.GAME_SECONDS, asked: 0, correct: 0,
+    streak: 0, best: 0, chapter: 0, doorAsked: 0, final: false,
+    stats: {}, hist: {}, log: [], finished: false, current: null
+  };
+  STATS.forEach(st => S.stats[st.id] = {asked:0, correct:0, wSum:0, wCorrect:0, level:CONFIG.START_LEVEL, maxLevel:0, missed:[]});
+  buildLocks();
+  if(timerId) clearInterval(timerId);
+  timerId = setInterval(tick, 1000);
+  $("hud-time").textContent = fmt(S.timeLeft);
+  $("hud-time").classList.remove("low");
+  $("qnum").textContent = "0";
+  $("streak").textContent = "0";
+  openChapter();
+}
+
+function tick(){
+  if(!S || S.finished) return;
+  S.timeLeft--;
+  $("hud-time").textContent = fmt(Math.max(0, S.timeLeft));
+  $("hud-time").classList.toggle("low", S.timeLeft <= 60);
+  if(S.timeLeft === 60 && window.Mascot) Mascot.timeLow();
+  if(S.timeLeft <= 0) finish(true);
+}
+
+function ruleLines(statId, ul){
+  ul.innerHTML = "";
+  const head = document.createElement("li");
+  head.className = "head";
+  head.textContent = LISTS[statId].name;
+  ul.appendChild(head);
+  LISTS[statId].items.forEach(it => {
+    const li = document.createElement("li");
+    li.innerHTML = "<b>" + esc(it.skill) + "</b>" + (it.zh ? " (" + esc(it.zh) + ")" : "") + ": " + esc(it.rule);
+    ul.appendChild(li);
+  });
+}
+
+function openChapter(){
+  const c = CHAPTERS[S.chapter];
+  $("ch-scene").className = "scene " + c.cls;
+  $("ch-emo").innerHTML = c.emo;
+  $("ch-title").textContent = c.title;
+  $("ch-sub").textContent = c.sub;
+  $("ch-story").textContent = c.story;
+  ruleLines(c.stat, $("ch-rules"));
+  $("ch-help").open = false;
+  show("s-chapter");
+}
+
+function histOf(it){
+  return S.hist[it.id] || (S.hist[it.id] = {asked:0, correct:0, wrong:0, last:-99, lastQ:-99});
+}
+
+function pickItem(statId){
+  const pool = LISTS[statId].items;
+  const fresh = pool.filter(it => histOf(it).asked === 0);
+  let cands;
+  if(fresh.length){
+    cands = fresh;
+  } else {
+    const notJust = pool.filter(it => histOf(it).last < S.asked - 1);
+    const base = notJust.length ? notJust : pool;
+    cands = base.slice().sort((a,b) => {
+      const ha = histOf(a), hb = histOf(b);
+      if((hb.wrong > 0) !== (ha.wrong > 0)) return hb.wrong > 0 ? 1 : -1;
+      return ha.last - hb.last;
+    }).slice(0, 4);
+  }
+  return cands[Math.floor(Math.random() * cands.length)];
+}
+
+function pickQuestion(it, level){
+  const allowed = it.qs.filter(q => {
+    if(q.k === "type") return level >= 3;
+    if(q.k === "order") return level >= 2;
+    return true;
+  });
+  const list = allowed.length ? allowed : it.qs;
+  const h = histOf(it);
+  let cands = list.filter((q,i) => i !== h.lastQ);
+  if(level >= 3){
+    const typed = cands.filter(q => q.k === "type");
+    if(typed.length && Math.random() < 0.6) cands = typed;
+  }
+  if(!cands.length) cands = list;
+  return cands[Math.floor(Math.random() * cands.length)];
+}
+
+function weakestStat(){
+  return STATS.slice().sort((a,b) => mastery(a.id) - mastery(b.id))[0];
+}
+
+function nextQuestion(){
+  const statId = S.final ? weakestStat().id : CHAPTERS[S.chapter].stat;
+  const level = S.stats[statId].level;
+  const item = pickItem(statId);
+  const q = pickQuestion(item, level);
+  S.current = {item, q, qi: item.qs.indexOf(q), level, stat: statId, done: false, options: null, answer: -1, picked: [], logged: false};
+  S.asked++;
+  renderQuestion();
+}
+
+function buildOptions(q, level){
+  const own = [q.good].concat((q.bad || []).slice(0,2));
+  const want = level === 1 ? 0 : (level === 2 ? 1 : 3);
+  const taken = own.map(x => norm(x));
+  const extra = [];
+  if(want){
+    SHUF(POOL[S.current.stat] || []).forEach(p => {
+      if(extra.length >= want) return;
+      if(taken.indexOf(norm(p)) !== -1) return;
+      if((q.nope || []).some(n => norm(n) === norm(p))) return;
+      taken.push(norm(p)); extra.push(p);
+    });
+  }
+  const all = SHUF(own.concat(extra));
+  return {options: all, answer: all.indexOf(q.good)};
+}
+
+function putText(el, text){
+  el.innerHTML = "";
+  text.split("___").forEach((p,i,arr) => {
+    el.appendChild(document.createTextNode(p));
+    if(i < arr.length - 1){
+      const b = document.createElement("span"); b.className = "blank"; b.textContent = "?";
+      el.appendChild(b);
+    }
+  });
+}
+
+function renderQuestion(){
+  const c = S.current, it = c.item, q = c.q;
+  $("qnum").textContent = S.asked;
+  $("streak").textContent = S.streak;
+  $("q-list").textContent = LISTS[c.stat].name;
+  const lv = $("q-level"); lv.className = "badge l" + c.level;
+  lv.textContent = c.level === 1 ? "Level 1 · easy" : (c.level === 2 ? "Level 2 · medium" : "Level 3 · hard");
+  $("q-adapt").textContent = "";
+  putText($("q-text"), q.q);
+  $("q-opts").innerHTML = "";
+  $("q-order").innerHTML = "";
+  $("q-order").classList.add("hide");
+  $("q-type").classList.add("hide");
+  $("q-fb").innerHTML = "";
+  $("btn-next").classList.add("hide");
+  if(q.k === "type"){
+    $("q-type").classList.remove("hide");
+    $("type-in").value = ""; $("type-in").disabled = false;
+    $("btn-check").classList.remove("hide"); $("btn-hint").classList.remove("hide");
+    $("hint-txt").textContent = "";
+    setTimeout(() => { try{ $("type-in").focus(); }catch(e){} }, 60);
+  } else if(q.k === "order"){
+    c.deal = SHUF(q.parts.map((_,i) => i));
+    c.picked = [];
+    const box = $("q-order");
+    box.classList.remove("hide");
+    c.deal.forEach((pi,slot) => {
+      const b = document.createElement("button");
+      b.className = "pcard"; b.id = "po" + slot;
+      b.innerHTML = '<span class="lbl">' + (slot + 1) + '</span><span class="ord" id="pod' + slot + '"></span>';
+      b.appendChild(document.createTextNode(q.parts[pi]));
+      b.onclick = () => tapPart(slot);
+      box.appendChild(b);
+    });
+    const chk = document.createElement("button");
+    chk.className = "btn"; chk.id = "btn-order"; chk.textContent = "Check";
+    chk.onclick = checkOrder;
+    box.appendChild(chk);
+  } else {
+    const o = buildOptions(q, c.level);
+    c.options = o.options; c.answer = o.answer;
+    o.options.forEach((txt,i) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = txt;
+      b.onclick = () => answerMC(i);
+      $("q-opts").appendChild(b);
+    });
+  }
+  ruleLines(c.stat, $("q-rules"));
+  $("q-rules-box").open = false;
+  const total = CHAPTERS.length * CONFIG.PER_DOOR;
+  $("qbar").style.width = Math.min(100, Math.round(S.asked / total * 100)) + "%";
+  show("s-question");
+}
+
+function answerMC(i){
+  const c = S.current;
+  if(c.done) return;
+  const ok = i === c.answer;
+  document.querySelectorAll("#q-opts .opt").forEach((b,idx) => {
+    b.onclick = null;
+    if(idx === c.answer) b.classList.add("right");
+    else if(idx === i) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  fillBlank();
+  finishAnswer(ok);
+}
+
+function tapPart(slot){
+  const c = S.current;
+  if(c.done) return;
+  const at = c.picked.indexOf(slot);
+  if(at > -1) c.picked.splice(at,1); else c.picked.push(slot);
+  c.deal.forEach((_,j) => {
+    const el = $("po" + j), od = $("pod" + j);
+    const o = c.picked.indexOf(j);
+    el.classList.toggle("sel", o > -1);
+    el.classList.remove("ok"); el.classList.remove("no");
+    if(o > -1){ od.style.display = "flex"; od.textContent = o + 1; } else { od.style.display = "none"; }
+  });
+}
+
+function checkOrder(){
+  const c = S.current, q = c.q;
+  if(c.done) return;
+  if(c.picked.length < q.parts.length){
+    $("q-fb").innerHTML = '<div class="fb no"><b>Give every part a number first.</b>Tap the parts in the order they should appear.</div>';
+    return;
+  }
+  let okc = 0;
+  c.picked.forEach((slot,pos) => {
+    const good = c.deal[slot] === pos;
+    $("po" + slot).classList.add(good ? "ok" : "no");
+    if(good) okc++;
+  });
+  const perfect = okc === q.parts.length;
+  if(perfect){
+    $("btn-order").classList.add("hide");
+    if(!c.logged) finishAnswer(true);
+    else revealOrder();
+    return;
+  }
+  if(!c.logged){
+    finishAnswer(false);
+    $("btn-order").classList.remove("hide");
+    $("btn-next").classList.add("hide");
+  } else {
+    $("q-fb").innerHTML = '<div class="fb no"><b>' + okc + " of " + q.parts.length + ' in the right place.</b>Move the red ones and check again.</div>';
+  }
+}
+
+function revealOrder(){
+  const q = S.current.q;
+  S.current.done = true;
+  $("q-fb").innerHTML = '<div class="fb ok"><b>The right order</b>' +
+    q.parts.map((p,i) => (i + 1) + ". " + esc(p)).join("<br>") +
+    '<span class="ex">' + esc(q.why) + "</span></div>";
+  const nb = $("btn-next"); nb.classList.remove("hide");
+  nb.textContent = (!S.final && S.doorAsked >= CONFIG.PER_DOOR) ? "Next desk" : "Next";
+}
+
+function checkTyped(){
+  const c = S.current;
+  if(!c || c.done || c.q.k !== "type") return;
+  const val = norm($("type-in").value);
+  if(!val) return;
+  const q = c.q;
+  const accepted = [q.ans].concat(q.alt || []).filter(Boolean).map(norm);
+  const ok = accepted.indexOf(val) !== -1;
+  $("type-in").disabled = true;
+  $("btn-check").classList.add("hide");
+  $("btn-hint").classList.add("hide");
+  fillBlank();
+  finishAnswer(ok);
+}
+
+function showHint(){
+  const q = S.current.q;
+  const target = String(q.ans).trim();
+  const letters = target.replace(/\s+/g,"").length;
+  $("hint-txt").textContent = "It starts with “" + target.charAt(0).toUpperCase() + "” and has " + letters + " letters.";
+}
+
+function fillBlank(){
+  const q = S.current.q;
+  const blank = document.querySelector("#s-question .blank");
+  if(blank) blank.textContent = q.good || q.ans;
+}
+
+function praise(){
+  const w = ["Correct!", "Nice!", "Well done!", "Spot on!"][S.streak % 4];
+  return S.streak >= 3 ? w + " " + S.streak + " in a row!" : w;
+}
+
+function finishAnswer(ok){
+  const c = S.current, it = c.item, q = c.q, st = S.stats[c.stat];
+  c.done = true;
+  c.logged = true;
+  const h = histOf(it);
+  h.asked++; h.last = S.asked; h.lastQ = c.qi;
+  st.asked++; st.wSum += c.level; st.maxLevel = Math.max(st.maxLevel, c.level);
+  const line = "<b>" + esc(it.skill) + "</b>" + (it.zh ? " (" + esc(it.zh) + ")" : "") + ": " + esc(it.rule) +
+    '<span class="ex">' + esc(q.why) + "</span>";
+  if(ok){
+    h.correct++; h.wrong = 0;
+    st.correct++; st.wCorrect += c.level; S.correct++; S.streak++; S.best = Math.max(S.best, S.streak);
+    st.level = Math.min(3, st.level + 1);
+    $("q-fb").innerHTML = '<div class="fb ok"><b>' + praise() + "</b>" + line + "</div>";
+    $("q-adapt").textContent = st.level > c.level ? "Next one is harder" : "";
+    beep(true);
+  } else {
+    h.wrong++;
+    st.missed.push(it); S.streak = 0;
+    st.level = Math.max(1, st.level - 1);
+    $("q-fb").innerHTML = '<div class="fb no"><b>Almost! The rule is:</b>' + line + "</div>";
+    $("q-adapt").textContent = st.level < c.level ? "Next one is easier" : "";
+    beep(false);
+  }
+  S.log.push({id: it.id, skill: it.skill, zh: it.zh, rule: it.rule, why: q.why, k: q.k, ok, stat: c.stat, level: c.level});
+  $("streak").textContent = S.streak;
+  if(!S.final) S.doorAsked++;
+  if(window.Mascot) Mascot.answer(ok, S.streak);
+  if(q.k === "order" && !ok){
+    c.done = false;
+    return;
+  }
+  const nb = $("btn-next"); nb.classList.remove("hide");
+  nb.textContent = (!S.final && S.doorAsked >= CONFIG.PER_DOOR) ? "Next desk" : "Next";
+}
+
+function nextAfterAnswer(){
+  if(!S.final && S.doorAsked >= CONFIG.PER_DOOR){
+    if(S.chapter < CHAPTERS.length - 1){
+      S.chapter++; S.doorAsked = 0;
+      buildLocks(); openChapter(); return;
+    }
+    S.final = true; S.doorAsked = 0;
+    buildLocks();
+    toast("All desks done. Bonus round: your weakest desk.");
+  }
+  nextQuestion();
+}
+
+function mastery(id){
+  const s = S.stats[id];
+  if(!s.asked) return 0;
+  const acc = s.wCorrect / s.wSum;
+  const reach = s.maxLevel / 3;
+  return Math.max(5, Math.min(100, Math.round(100 * (0.75 * acc + 0.25 * reach))));
+}
+
+function finish(timeUp){
+  if(!S || S.finished) return;
+  S.finished = true;
+  if(timerId) clearInterval(timerId);
+  const scores = STATS.map(st => mastery(st.id));
+  const testedScores = STATS.filter(st => S.stats[st.id].asked > 0).map(st => mastery(st.id));
+  const tested = testedScores.length;
+  const avg = tested ? Math.round(testedScores.reduce((a,b) => a + b, 0) / tested) : 0;
+  const acc = S.asked ? Math.round(S.correct / S.asked * 100) : 0;
+  S.result = {name: S.name, cls: S.cls, scores, avg, acc, asked: S.asked, correct: S.correct,
+              timeUsed: CONFIG.GAME_SECONDS - Math.max(0, S.timeLeft), timeUp: !!timeUp, tested,
+              skills: Object.keys(S.hist).length};
+  S.code = makeCode();
+  if(window.Mascot) Mascot.end(S.result.acc);
+  try{ localStorage.setItem("eq_last", JSON.stringify({result: S.result, code: S.code, log: S.log})); }catch(e){}
+  renderEnd();
+}
+
+function makeCode(){
+  const r = S.result;
+  const clean = s => String(s).replace(/[|]/g, " ").trim();
+  return ["EQ1", clean(r.cls), clean(r.name), r.scores.join(","), r.acc,
+          r.correct + "/" + r.asked, r.timeUsed].join("|");
+}
+
+function renderEnd(){
+  const r = S.result;
+  $("end-sub").textContent = r.timeUp
+    ? "The bell rang with " + r.correct + " of " + r.asked + " correct."
+    : "You finished with " + r.timeUsed + (r.timeUsed === 1 ? " second" : " seconds") + " used.";
+  const rank = r.avg >= 85 ? "Chief Editor" : (r.avg >= 70 ? "Sharp Editor" : (r.avg >= 50 ? "Steady Climber" : "Fresh Start"));
+  $("end-rank").textContent = rank;
+  $("end-line").textContent = r.name + " (" + r.cls + ") · " + r.correct + " of " + r.asked + " correct · " +
+    r.acc + "% · " + r.skills + " of " + allItems() + " skills practised";
+  drawRadar(r.scores);
+  const box = $("end-stats"); box.innerHTML = "";
+  STATS.forEach((st,i) => {
+    const tested = S.stats[st.id].asked > 0;
+    const row = document.createElement("div"); row.className = "stat";
+    row.innerHTML = '<div class="nm">' + esc(st.name) + '<div class="muted small">' + esc(st.note) + (tested ? "" : " · not tested") + "</div></div>" +
+      '<div class="bar"><i style="width:' + r.scores[i] + '%"></i></div><div class="val">' + r.scores[i] + "</div>";
+    box.appendChild(row);
+  });
+  const order = STATS.map((st,i) => ({st, v: r.scores[i], tested: S.stats[st.id].asked > 0})).sort((a,b) => a.v - b.v);
+  const weak = order.filter(x => x.tested).slice(0,2);
+  const untested = order.filter(x => !x.tested);
+  const todo = $("end-todo"); todo.innerHTML = "";
+  if(weak.length || untested.length){
+    const anyLow = weak.some(x => x.v < 80);
+    let html = '<div class="todo"><h3>' + (anyLow ? "What to revise first" : "Still worth a look") + '</h3><ul>';
+    weak.forEach(x => {
+      const seen = {}, missed = [];
+      S.stats[x.st.id].missed.forEach(it => { if(!seen[it.id]){ seen[it.id] = 1; missed.push(it); } });
+      html += "<li><b>" + esc(x.st.name) + " (" + esc(x.st.note) + ")</b>: " + esc(LISTS[x.st.id].name) + ". ";
+      if(missed.length) html += "Skills to look at: " + missed.map(it => "<b>" + esc(it.skill) + "</b>" + (it.zh ? " (" + esc(it.zh) + ")" : "")).join(", ") + ".";
+      else html += "You did not miss a skill here, but it was one of your lowest scores.";
+      html += "</li>";
+    });
+    if(untested.length){
+      html += "<li><b>Not tested this time</b>: " + untested.map(x => esc(x.st.name) + " (" + esc(x.st.note) + ")").join(", ") + ". Play again to unlock these.</li>";
+    }
+    todo.innerHTML = html + "</ul></div>";
+  }
+  const miss = $("end-miss"); miss.innerHTML = "";
+  const seen = {}, missedAll = [];
+  S.log.forEach(l => { if(!l.ok && !seen[l.id]){ seen[l.id] = 1; missedAll.push(l); } });
+  if(missedAll.length){
+    let h = "<h2>Skills you missed</h2>";
+    missedAll.slice(0,10).forEach(l => {
+      h += '<div class="miss"><div><b>' + esc(l.skill) + "</b>" + (l.zh ? " (" + esc(l.zh) + ")" : "") + " &mdash; " + esc(l.rule) + "</div>" +
+           '<div class="muted">' + esc(l.why) + "</div></div>";
+    });
+    miss.innerHTML = h;
+  }
+  $("code").textContent = S.code;
+  const ready = CONFIG.SUBMIT_URL || CONFIG.FORM_URL;
+  $("send-msg").textContent = ready ? "" : "No hand-in link is set yet, so please use the code below.";
+  $("btn-send").textContent = ready ? "Send my result" : "Send my result (not set up yet)";
+  show("s-end");
+}
+
+function drawRadar(scores){
+  const W = 380, H = 320, cx = W/2, cy = H/2 + 4, R = 104;
+  const n = STATS.length;
+  const pt = (i,r) => {
+    const a = -Math.PI/2 + i * 2 * Math.PI / n;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  };
+  let svg = '<svg class="radar" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Your email skills">';
+  [0.25,0.5,0.75,1].forEach(k => {
+    svg += '<polygon points="' + STATS.map((_,i) => pt(i, R*k).join(",")).join(" ") + '" fill="none" stroke="#e4e6f2" stroke-width="1"/>';
+  });
+  STATS.forEach((_,i) => {
+    const p = pt(i, R);
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#e4e6f2" stroke-width="1"/>';
+  });
+  svg += '<polygon points="' + scores.map((v,i) => pt(i, R*v/100).join(",")).join(" ") + '" fill="rgba(76,91,212,.28)" stroke="#4c5bd4" stroke-width="2.5"/>';
+  scores.forEach((v,i) => {
+    const p = pt(i, R*v/100);
+    svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#4c5bd4"/>';
+  });
+  STATS.forEach((st,i) => {
+    const p = pt(i, R + 24);
+    svg += '<text x="' + p[0] + '" y="' + p[1] + '" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1d33">' + esc(st.short || st.name) + "</text>";
+    svg += '<text x="' + p[0] + '" y="' + (p[1] + 15) + '" text-anchor="middle" font-size="12" fill="#6b7091">' + scores[i] + "</text>";
+  });
+  $("radar-wrap").innerHTML = svg + "</svg>";
+}
+
+function buildPayload(){
+  const r = S.result;
+  const testedIdx = STATS.map((st,i) => i).filter(i => S.stats[STATS[i].id].asked > 0);
+  let weakest = "not tested";
+  if(testedIdx.length){
+    const min = Math.min.apply(null, testedIdx.map(i => r.scores[i]));
+    weakest = STATS[testedIdx.find(i => r.scores[i] === min)].name;
+  }
+  return {
+    name: r.name, cls: r.cls, time: new Date().toISOString(), score: r.avg, accuracy: r.acc,
+    questions: r.asked, correct: r.correct, seconds: r.timeUsed, skills: r.skills,
+    s1: r.scores[0], s2: r.scores[1], s3: r.scores[2], s4: r.scores[3], s5: r.scores[4],
+    weakest: weakest, code: S.code
+  };
+}
+
+async function sendResult(){
+  const p = buildPayload();
+  if(CONFIG.SUBMIT_URL){
+    const body = JSON.stringify(p);
+    $("send-msg").textContent = "Sending...";
+    try{
+      await fetch(CONFIG.SUBMIT_URL, {method:"POST", body: body});
+      $("send-msg").textContent = "Sent. Thank you!";
+      return;
+    }catch(e){
+      try{
+        await fetch(CONFIG.SUBMIT_URL, {method:"POST", body: body, mode:"no-cors"});
+        $("send-msg").textContent = "Sent. Thank you!";
+        return;
+      }catch(e2){
+        $("send-msg").textContent = "Could not send. Please copy the code below and show your teacher.";
+        return;
+      }
+    }
+  }
+  if(CONFIG.FORM_URL){
+    const map = {name: p.name, class: p.cls, code: p.code, score: p.score, accuracy: p.accuracy,
+                 time: p.seconds, s1: p.s1, s2: p.s2, s3: p.s3, s4: p.s4, s5: p.s5, weakest: p.weakest};
+    let url = CONFIG.FORM_URL;
+    Object.keys(map).forEach(k => { url = url.split("{" + k + "}").join(encodeURIComponent(map[k])); });
+    window.open(url, "_blank");
+    $("send-msg").textContent = "A form has opened. Tap Submit there to finish.";
+    return;
+  }
+  $("send-msg").textContent = "No hand-in link is set yet. Please copy the code below and show your teacher.";
+}
+
+function saveFile(){
+  const p = buildPayload();
+  const lines = [
+    GAME.title,
+    "Name: " + p.name,
+    "Class: " + p.cls,
+    "Date: " + p.time,
+    "Score: " + p.score + " / 100",
+    "Accuracy: " + p.accuracy + "% (" + p.correct + " of " + p.questions + ")",
+    "Skills practised: " + p.skills + " of " + allItems(),
+    "Time used: " + p.seconds + " seconds",
+    STATS.map((st,i) => st.name + " (" + st.note + "): " + p["s" + (i+1)]).join("\n"),
+    "Weakest: " + p.weakest,
+    "Code: " + p.code
+  ].join("\n");
+  const blob = new Blob([lines], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "email-quest-" + p.cls + "-" + p.name.replace(/\s+/g,"_") + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("File saved");
+}
+
+function fallbackCopy(t){
+  const ta = document.createElement("textarea");
+  ta.value = t; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("Code copied"); }catch(e){ toast("Please select the code and copy it"); }
+  ta.remove();
+}
+function copyCode(){
+  const t = S.code;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(() => toast("Code copied"), () => fallbackCopy(t));
+  } else fallbackCopy(t);
+}
+
+/* ================= DOODLES ================= */
+const FIG_A = '<g fill="none" stroke="#1b2433" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M64 122 C50 124 46 150 48 178 C50 194 58 198 70 198 L150 198 C162 198 170 194 172 178 C174 150 170 124 156 122 Z" fill="#2aa39a"/>' +
+  '<path d="M88 198 L85 246 C85 252 88 254 94 254 L100 254 C104 254 106 252 106 246 L108 198 Z" fill="#2b4a7a"/>' +
+  '<path d="M114 198 L116 246 C116 252 118 254 122 254 L128 254 C134 254 138 252 138 246 L136 198 Z" fill="#2b4a7a"/>' +
+  '<path d="M82 254 C76 260 78 268 88 268 L106 268 C110 268 112 264 110 258 Z" fill="#f5f1e6"/>' +
+  '<path d="M114 258 C112 264 114 268 118 268 L136 268 C146 268 148 260 142 254 Z" fill="#f5f1e6"/>' +
+  '<path d="M78 124 C75 152 75 178 77 200 L145 200 C147 178 147 152 144 124 C138 114 84 114 78 124 Z" fill="#e0a52e"/>' +
+  '<path d="M100 122 L111 148 L122 122 Z" fill="#fbfaf5"/>' +
+  '<path d="M107 128 L115 128 L113 150 L111 154 L109 150 Z" fill="#2aa39a"/>' +
+  '<path d="M80 128 C68 142 63 162 65 180 L79 182 C79 166 81 150 87 140 Z" fill="#e0a52e"/>' +
+  '<path d="M46 170 L90 164 L94 196 L50 202 Z" fill="#fbfaf5"/>' +
+  '<path d="M46 170 L70 186 L90 164"/>' +
+  '<circle cx="71" cy="190" r="9" fill="#f3cba3"/>' +
+  '<path d="M142 128 C156 120 168 106 174 90 L158 84 C152 98 144 110 134 118 Z" fill="#e0a52e"/>' +
+  '<circle cx="168" cy="78" r="10" fill="#f3cba3"/>' +
+  '<circle cx="72" cy="62" r="10" fill="#2b2118"/>' +
+  '<circle cx="82" cy="44" r="11" fill="#2b2118"/>' +
+  '<circle cx="100" cy="34" r="12" fill="#2b2118"/>' +
+  '<circle cx="122" cy="34" r="12" fill="#2b2118"/>' +
+  '<circle cx="140" cy="44" r="11" fill="#2b2118"/>' +
+  '<circle cx="150" cy="62" r="10" fill="#2b2118"/>' +
+  '<circle cx="111" cy="80" r="37" fill="#f3cba3"/>' +
+  '<path d="M74 76 C70 50 90 38 111 38 C132 38 152 50 148 76 C141 64 128 58 112 58 C96 58 83 64 74 76 Z" fill="#2b2118"/>' +
+  '<circle cx="99" cy="86" r="3.6" fill="#1b2433" stroke="none"/>' +
+  '<circle cx="123" cy="86" r="3.6" fill="#1b2433" stroke="none"/>' +
+  '<path d="M100 100 C106 109 116 109 122 100"/>' +
+  '<circle cx="89" cy="98" r="5" fill="#f7a6a0" stroke="none"/>' +
+  '<circle cx="133" cy="98" r="5" fill="#f7a6a0" stroke="none"/>' +
+  '<path d="M186 66 L196 58"/><path d="M190 82 L202 82"/><path d="M184 50 L190 40"/>' +
+  '</g>';
+
+const FIG_B = '<g fill="none" stroke="#1b2433" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<circle cx="111" cy="26" r="15" fill="#2b2118"/>' +
+  '<path d="M64 122 C50 124 46 150 48 178 C50 194 58 198 70 198 L150 198 C162 198 170 194 172 178 C174 150 170 124 156 122 Z" fill="#4c5bd4"/>' +
+  '<path d="M92 200 L90 246 C90 252 93 254 99 254 L104 254 C108 254 110 252 110 246 L110 200 Z" fill="#f3cba3"/>' +
+  '<path d="M114 200 L114 246 C114 252 116 254 120 254 L125 254 C131 254 134 252 134 246 L132 200 Z" fill="#f3cba3"/>' +
+  '<path d="M86 254 C80 260 82 268 92 268 L110 268 C114 268 116 264 114 258 Z" fill="#2b2f3a"/>' +
+  '<path d="M114 258 C112 264 114 268 118 268 L136 268 C146 268 148 260 142 254 Z" fill="#2b2f3a"/>' +
+  '<path d="M76 188 L66 222 L156 222 L146 188 Z" fill="#3d4a5c"/>' +
+  '<path d="M78 124 C75 152 75 178 77 200 L145 200 C147 178 147 152 144 124 C138 114 84 114 78 124 Z" fill="#a8324a"/>' +
+  '<path d="M100 122 L111 148 L122 122 Z" fill="#fbfaf5"/>' +
+  '<path d="M107 128 L115 128 L113 150 L111 154 L109 150 Z" fill="#f5b942"/>' +
+  '<path d="M80 128 C68 142 63 162 65 180 L79 182 C79 166 81 150 87 140 Z" fill="#a8324a"/>' +
+  '<path d="M58 202 L78 176 L86 183 L66 209 Z" fill="#e0483e"/>' +
+  '<path d="M58 202 L52 210 L66 209 Z" fill="#f3cba3"/>' +
+  '<circle cx="71" cy="188" r="9" fill="#f3cba3"/>' +
+  '<path d="M142 128 C156 120 168 106 174 90 L158 84 C152 98 144 110 134 118 Z" fill="#a8324a"/>' +
+  '<circle cx="168" cy="78" r="10" fill="#f3cba3"/>' +
+  '<circle cx="111" cy="80" r="37" fill="#f3cba3"/>' +
+  '<path d="M74 78 C70 46 92 34 112 34 C134 34 152 48 148 80 C142 66 130 58 116 58 C104 58 92 64 84 74 C80 78 76 80 74 78 Z" fill="#2b2118"/>' +
+  '<circle cx="99" cy="86" r="3.6" fill="#1b2433" stroke="none"/>' +
+  '<circle cx="123" cy="86" r="3.6" fill="#1b2433" stroke="none"/>' +
+  '<path d="M100 100 C106 109 116 109 122 100"/>' +
+  '<circle cx="89" cy="98" r="5" fill="#f7a6a0" stroke="none"/>' +
+  '<circle cx="133" cy="98" r="5" fill="#f7a6a0" stroke="none"/>' +
+  '<path d="M186 66 L196 58"/><path d="M190 82 L202 82"/><path d="M184 50 L190 40"/>' +
+  '</g>';
+
+const DOODLE_A = '<svg viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Doodle of a Form 4 student with curly hair and a mustard cardigan, holding an envelope and waving">' + FIG_A + '</svg>';
+const DOODLE_B = '<svg viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Doodle of a Form 4 student with a hair bun and a maroon cardigan, holding a red pen">' + FIG_B + '</svg>';
+const DOODLE_PAIR = '<svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Doodle of two Form 4 students celebrating">' +
+  '<g fill="none" stroke="#1b2433" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M40 30 L44 42 L56 42 L46 50 L50 62 L40 54 L30 62 L34 50 L24 42 L36 42 Z" fill="#f5b942"/>' +
+  '<path d="M420 26 L424 38 L436 38 L426 46 L430 58 L420 50 L410 58 L414 46 L404 38 L416 38 Z" fill="#f5b942"/>' +
+  '<path d="M230 14 L233 24 L243 24 L235 30 L238 40 L230 34 L222 40 L225 30 L217 24 L227 24 Z" fill="#7c5cf0"/>' +
+  '</g>' +
+  '<g transform="translate(10,10)">' + FIG_A + '</g>' +
+  '<g transform="translate(230,10)">' + FIG_B + '</g>' +
+  '</svg>';
+
+$("doodle-start").innerHTML = DOODLE_A;
+$("doodle-door").innerHTML = DOODLE_B;
+$("doodle-end").innerHTML = DOODLE_PAIR;
+
+/* ================= START ================= */
+document.title = GAME.title;
+$("st-emo").innerHTML = GAME.emo;
+$("st-title").textContent = GAME.title;
+$("st-sub").textContent = GAME.sub;
+$("st-intro").textContent = GAME.intro;
+$("st-how").textContent = GAME.how;
+
+$("btn-start").onclick = startGame;
+$("btn-chapter").onclick = nextQuestion;
+$("btn-next").onclick = nextAfterAnswer;
+$("btn-check").onclick = checkTyped;
+$("btn-hint").onclick = showHint;
+$("type-in").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); checkTyped(); } });
+$("btn-send").onclick = sendResult;
+$("btn-copy").onclick = copyCode;
+$("btn-save").onclick = saveFile;
+$("btn-again").onclick = () => { S = null; buildLocks(); show("s-start"); };
+
+buildLocks();
+show("s-start");
+
+/* headless test harness: open the page with ?test=1
+   &mode=right|mixed   answer everything right, or every third one wrong
+   &secs=20            shorten the clock to test the bell
+   &full=1             keep playing the bonus round until the guard stops it */
+if(location.search.indexOf("test=1") !== -1){
+  const log = s => {
+    let d = document.getElementById("TESTOUT");
+    if(!d){ d = document.createElement("div"); d.id = "TESTOUT"; d.style.display = "none"; document.body.appendChild(d); }
+    d.textContent += (d.textContent ? " | " : "") + s;
+  };
+  window.addEventListener("error", e => log("JSERROR " + e.message));
+  const sp = new URLSearchParams(location.search);
+  const mode = sp.get("mode") || "right";
+  const full = sp.get("full") === "1";
+  if(sp.get("secs")) CONFIG.GAME_SECONDS = parseInt(sp.get("secs"), 10) || CONFIG.GAME_SECONDS;
+  window.__solve = (wrong) => {
+    const c = S.current, q = c.q;
+    if(q.k === "type"){
+      $("type-in").value = wrong ? "zzz" : q.ans;
+      checkTyped();
+    } else if(q.k === "order"){
+      const correct = q.parts.map((_,i) => c.deal.indexOf(i));
+      const seq = wrong ? [correct[1], correct[0]].concat(correct.slice(2)) : correct;
+      seq.forEach(slot => tapPart(slot));
+      checkOrder();
+      if(!c.done){ c.picked = []; correct.forEach(slot => tapPart(slot)); checkOrder(); }
+    } else {
+      const idx = wrong ? (c.answer === 0 ? 1 : 0) : c.answer;
+      answerMC(idx);
+    }
+    return c.done;
+  };
+  let guard = 0;
+  const step = () => {
+    if(!S){ $("name").value = "Test Student"; $("cls").value = "4A"; startGame(); setTimeout(step, 40); return; }
+    if(mode === "idle"){ log("idle, clock " + S.timeLeft); return; }
+    if(S.finished){ log("TESTS::finished score=" + S.result.avg + " asked=" + S.result.asked + " correct=" + S.result.correct + " skills=" + S.result.skills + " timeUp=" + S.result.timeUp); return; }
+    if(!full && S.final){
+      log("doors done"); finish(false); setTimeout(step, 40); return;
+    }
+    if(!$("s-chapter").classList.contains("hide")){ log("desk " + (S.chapter + 1)); nextQuestion(); setTimeout(step, 40); return; }
+    const wrong = mode === "mixed" && S.asked % 3 === 0;
+    const c = S.current;
+    const kind = c.q.k, lvl = c.level, sid = c.stat;
+    window.__solve(wrong);
+    const last = S.log[S.log.length - 1];
+    log("q" + S.asked + " " + sid + " " + kind + " L" + lvl + (c.done ? "" : " OPEN") + (last && !last.ok ? " WRONG" : ""));
+    guard++;
+    if(guard > 80){ log("TESTS::guard"); return; }
+    if(!$("s-question").classList.contains("hide")) nextAfterAnswer();
+    setTimeout(step, 40);
+  };
+  setTimeout(step, 60);
+}
+</script>
+<script src="../../assets/mascot.js"></script>
+</body>
+</html>
